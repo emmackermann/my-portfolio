@@ -117,7 +117,7 @@ export default function PortfolioWebsite() {
           <div
             key={i}
             className="cursor-pointer"
-            onClick={() => go(`work:${w.title}`)}
+            onClick={() => go("work:" + w.title)}
           >
             <img
               src={w.image}
