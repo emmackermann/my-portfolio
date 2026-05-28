@@ -167,12 +167,13 @@ export default function PortfolioWebsite() {
     </div>
   );
 
-  const current = route.split(":")[0];
-  const param = route.split(":")[1];
+  const [current, param] = route.split(":");
 
-  const project = works.find(
-    (w) => w.title === decodeURIComponent(param || "")
-  );
+ const safeParam = param ? decodeURIComponent(param) : "";
+
+const project = works.find(
+  (w) => w.title === safeParam
+);
 
   if (current === "work" && project)
     return <ProjectDetail project={project} />;
