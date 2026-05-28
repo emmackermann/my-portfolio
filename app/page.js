@@ -1,11 +1,11 @@
-```javascript
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function PortfolioWebsite() {
   const works = [
     {
+      id: "fragments",
       title: "Fragments of Silence",
       year: "2026",
       image:
@@ -14,6 +14,7 @@ export default function PortfolioWebsite() {
         "A visual study about atmosphere, movement and human emotion.",
     },
     {
+      id: "noir",
       title: "Noir Motion",
       year: "2025",
       image:
@@ -21,6 +22,7 @@ export default function PortfolioWebsite() {
       description: "Cinematic fashion-inspired motion experiment.",
     },
     {
+      id: "obsidian",
       title: "Obsidian",
       year: "2025",
       image:
@@ -29,73 +31,23 @@ export default function PortfolioWebsite() {
     },
   ];
 
-  const [route, setRoute] = useState("");
+  const [page, setPage] = useState("home");
+  const [activeProject, setActiveProject] = useState(null);
 
-  useEffect(() => {
-    const updateRoute = () =>
-      setRoute(window.location.hash.replace("#", "") || "home");
-
-    updateRoute();
-
-    window.addEventListener("hashchange", updateRoute);
-
-    return () => window.removeEventListener("hashchange", updateRoute);
-  }, []);
-
-  const go = (path) => {
-    window.location.hash = path;
+  const openProject = (project) => {
+    setActiveProject(project);
+    setPage("project");
   };
-
-  const ProjectDetail = ({ project }) => (
-    <div className="min-h-screen bg-black text-white px-8 md:px-16 py-24 font-sans font-bold">
-      <button
-        onClick={() => go("home")}
-        className="mb-16 text-white/60 hover:text-white transition"
-      >
-        ← Back
-      </button>
-
-      <h1 className="text-5xl md:text-7xl mb-6 tracking-tight">
-        {project.title}
-      </h1>
-
-      <p className="text-white/60 mb-12 max-w-2xl font-normal">
-        {project.description}
-      </p>
-
-      <div className="space-y-8">
-        <img
-          src={project.image}
-          className="w-full aspect-video object-cover rounded-2xl"
-        />
-
-        <img
-          src={project.image}
-          className="w-full aspect-video object-cover rounded-2xl"
-        />
-      </div>
-
-      <div className="mt-16 aspect-video">
-        <iframe
-          className="w-full h-full rounded-2xl"
-          src="https://www.youtube.com/embed/dQw4w9WgXcQ"
-          allowFullScreen
-        />
-      </div>
-    </div>
-  );
 
   const Home = () => (
     <div className="min-h-screen bg-black text-white font-sans font-bold">
       <header className="fixed top-0 left-0 right-0 flex justify-between px-10 py-6 bg-black/70 backdrop-blur-md border-b border-white/10 z-50">
-        <h1 className="tracking-[0.3em] uppercase text-sm">
-          YOUR NAME
-        </h1>
+        <h1 className="tracking-[0.3em] uppercase text-sm">YOUR NAME</h1>
 
         <nav className="flex gap-8 text-sm text-white/60">
-          <button onClick={() => go("home")}>Work</button>
-          <button onClick={() => go("showreel")}>Showreel</button>
-          <button onClick={() => go("contact")}>Contact</button>
+          <button onClick={() => setPage("home")}>Work</button>
+          <button onClick={() => setPage("showreel")}>Showreel</button>
+          <button onClick={() => setPage("contact")}>Contact</button>
         </nav>
       </header>
 
@@ -107,17 +59,16 @@ export default function PortfolioWebsite() {
         </h2>
 
         <p className="text-white/60 max-w-xl mt-8 font-normal">
-          Cinematic director portfolio focused on emotion,
-          space and light.
+          Cinematic director portfolio focused on emotion, space and light.
         </p>
       </section>
 
       <section className="px-10 py-24 grid md:grid-cols-2 gap-10">
-        {works.map((w, i) => (
+        {works.map((w) => (
           <div
-            key={i}
+            key={w.id}
             className="cursor-pointer"
-            onClick={() => go("work:" + w.title)}
+            onClick={() => openProject(w)}
           >
             <img
               src={w.image}
@@ -134,9 +85,38 @@ export default function PortfolioWebsite() {
     </div>
   );
 
+  const Project = () => (
+    <div className="min-h-screen bg-black text-white px-8 md:px-16 py-24 font-sans font-bold">
+      <button
+        onClick={() => setPage("home")}
+        className="mb-16 text-white/60 hover:text-white"
+      >
+        ← Back
+      </button>
+
+      <h1 className="text-5xl md:text-7xl mb-6 tracking-tight">
+        {activeProject?.title}
+      </h1>
+
+      <p className="text-white/60 mb-12 max-w-2xl font-normal">
+        {activeProject?.description}
+      </p>
+
+      <img
+        src={activeProject?.image}
+        className="w-full aspect-video object-cover rounded-2xl mb-8"
+      />
+
+      <img
+        src={activeProject?.image}
+        className="w-full aspect-video object-cover rounded-2xl"
+      />
+    </div>
+  );
+
   const Showreel = () => (
     <div className="min-h-screen bg-black text-white px-10 py-24 font-sans font-bold">
-      <button onClick={() => go("home")} className="mb-10 text-white/60">
+      <button onClick={() => setPage("home")} className="mb-10 text-white/60">
         ← Back
       </button>
 
@@ -152,7 +132,7 @@ export default function PortfolioWebsite() {
 
   const Contact = () => (
     <div className="min-h-screen bg-black text-white px-10 py-24 font-sans font-bold">
-      <button onClick={() => go("home")} className="mb-10 text-white/60">
+      <button onClick={() => setPage("home")} className="mb-10 text-white/60">
         ← Back
       </button>
 
@@ -167,24 +147,10 @@ export default function PortfolioWebsite() {
     </div>
   );
 
-  const [current, param] = route.split(":");
-
- const safeParam = param ? decodeURIComponent(param) : "";
-
-const project = works.find(
-  (w) => w.title === safeParam
-);
-
-  if (current === "work" && project)
-    return <ProjectDetail project={project} />;
-
-  if (current === "showreel")
-    return <Showreel />;
-
-  if (current === "contact")
-    return <Contact />;
+  if (page === "project") return <Project />;
+  if (page === "showreel") return <Showreel />;
+  if (page === "contact") return <Contact />;
 
   return <Home />;
 }
-```
 
