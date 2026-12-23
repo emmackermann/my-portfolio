@@ -33,6 +33,10 @@ export function ContactForm() {
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-6">
+      {/* Trap for spam bots; people and screen readers never reach it. */}
+      <div aria-hidden className="hidden">
+        <input name="leave_blank" tabIndex={-1} autoComplete="off" />
+      </div>
       <Field label="Name" name="name" error={state.errors?.name}>
         <Input
           id="name"
@@ -75,6 +79,11 @@ export function ContactForm() {
           {...errorProps("message")}
         />
       </Field>
+      {state.message && (
+        <p role="alert" className="text-destructive">
+          {state.message}
+        </p>
+      )}
       <Button
         type="submit"
         size="lg"
