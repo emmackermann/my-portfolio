@@ -36,6 +36,36 @@ export type SiteSettings = {
   }>;
 };
 
+export type ContactPage = {
+  _id: string;
+  _type: "contactPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  text?: string;
+};
+
+export type ServicesPage = {
+  _id: string;
+  _type: "servicesPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  services?: Array<{
+    title?: string;
+    description?: string;
+    _type: "service";
+    _key: string;
+  }>;
+  workflow?: Array<{
+    title?: string;
+    description?: string;
+    _type: "workflowStep";
+    _key: string;
+  }>;
+  closingTitle?: string;
+};
+
 export type Cv = {
   _id: string;
   _type: "cv";
@@ -60,6 +90,65 @@ export type Cv = {
   }>;
 };
 
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type AboutPage = {
+  _id: string;
+  _type: "aboutPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  portrait?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  text?: string;
+  tools?: Array<string>;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type HomePage = {
+  _id: string;
+  _type: "homePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  headline?: string;
+  heroImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  introTitle?: string;
+  introText?: string;
+};
+
 export type Category = {
   _id: string;
   _type: "category";
@@ -74,13 +163,6 @@ export type CategoryReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "category";
-};
-
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
 export type Project = {
@@ -129,22 +211,6 @@ export type Project = {
     _type: "image";
     _key: string;
   }>;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
 };
 
 export type Slug = {
@@ -290,13 +356,17 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | SiteSettings
+  | ContactPage
+  | ServicesPage
   | Cv
-  | Category
-  | CategoryReference
   | SanityImageAssetReference
-  | Project
+  | AboutPage
   | SanityImageCrop
   | SanityImageHotspot
+  | HomePage
+  | Category
+  | CategoryReference
+  | Project
   | Slug
   | SanityReleaseMetadata
   | SystemRelease
@@ -365,6 +435,58 @@ export type PROJECT_QUERY_RESULT = {
 } | null;
 
 // Source: ../my-portfolio/src/sanity/queries.ts
+// Variable: HOME_PAGE_QUERY
+// Query: *[_type == "homePage" && _id == "homePage"][0] {    headline,    heroImage { asset, crop, hotspot },    introTitle,    introText  }
+export type HOME_PAGE_QUERY_RESULT = {
+  headline: string | null;
+  heroImage: {
+    asset: SanityImageAssetReference | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+  } | null;
+  introTitle: string | null;
+  introText: string | null;
+} | null;
+
+// Source: ../my-portfolio/src/sanity/queries.ts
+// Variable: ABOUT_PAGE_QUERY
+// Query: *[_type == "aboutPage" && _id == "aboutPage"][0] {    portrait { asset, crop, hotspot, alt },    text,    tools  }
+export type ABOUT_PAGE_QUERY_RESULT = {
+  portrait: {
+    asset: SanityImageAssetReference | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+  } | null;
+  text: string | null;
+  tools: Array<string> | null;
+} | null;
+
+// Source: ../my-portfolio/src/sanity/queries.ts
+// Variable: SERVICES_PAGE_QUERY
+// Query: *[_type == "servicesPage" && _id == "servicesPage"][0] {    services[] { _key, title, description },    workflow[] { _key, title, description },    closingTitle  }
+export type SERVICES_PAGE_QUERY_RESULT = {
+  services: Array<{
+    _key: string;
+    title: string | null;
+    description: string | null;
+  }> | null;
+  workflow: Array<{
+    _key: string;
+    title: string | null;
+    description: string | null;
+  }> | null;
+  closingTitle: string | null;
+} | null;
+
+// Source: ../my-portfolio/src/sanity/queries.ts
+// Variable: CONTACT_PAGE_QUERY
+// Query: *[_type == "contactPage" && _id == "contactPage"][0] { text }
+export type CONTACT_PAGE_QUERY_RESULT = {
+  text: string | null;
+} | null;
+
+// Source: ../my-portfolio/src/sanity/queries.ts
 // Variable: CV_QUERY
 // Query: *[_type == "cv" && _id == "cv"][0] {    sections[] {      _key,      title,      entries[] {        _key,        title,        organization,        location,        startYear,        endYear,        isOngoing,        description      }    }  }
 export type CV_QUERY_RESULT = {
@@ -407,6 +529,10 @@ declare global {
   interface SanityQueries {
     '\n  *[_type == "project" && defined(slug.current) && defined(coverImage.asset)]\n  | order(coalesce(order, 9999) asc, year desc, title asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    "categories": categories[]->title,\n    coverImage { asset, crop, hotspot, alt, "lqip": asset->metadata.lqip }\n  }\n': PROJECTS_QUERY_RESULT;
     '\n  *[_type == "project" && slug.current == $slug && defined(coverImage.asset)][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    year,\n    projectType,\n    role,\n    description,\n    link { label, url },\n    "categories": categories[]->title,\n    coverImage { asset, crop, hotspot, alt, "lqip": asset->metadata.lqip },\n    ungradedImage { asset, crop, hotspot },\n    stills[defined(asset)] {\n      _key, asset, crop, hotspot, alt, "lqip": asset->metadata.lqip\n    }\n  }\n': PROJECT_QUERY_RESULT;
+    '\n  *[_type == "homePage" && _id == "homePage"][0] {\n    headline,\n    heroImage { asset, crop, hotspot },\n    introTitle,\n    introText\n  }\n': HOME_PAGE_QUERY_RESULT;
+    '\n  *[_type == "aboutPage" && _id == "aboutPage"][0] {\n    portrait { asset, crop, hotspot, alt },\n    text,\n    tools\n  }\n': ABOUT_PAGE_QUERY_RESULT;
+    '\n  *[_type == "servicesPage" && _id == "servicesPage"][0] {\n    services[] { _key, title, description },\n    workflow[] { _key, title, description },\n    closingTitle\n  }\n': SERVICES_PAGE_QUERY_RESULT;
+    '\n  *[_type == "contactPage" && _id == "contactPage"][0] { text }\n': CONTACT_PAGE_QUERY_RESULT;
     '\n  *[_type == "cv" && _id == "cv"][0] {\n    sections[] {\n      _key,\n      title,\n      entries[] {\n        _key,\n        title,\n        organization,\n        location,\n        startYear,\n        endYear,\n        isOngoing,\n        description\n      }\n    }\n  }\n': CV_QUERY_RESULT;
     '\n  *[_type == "siteSettings" && _id == "siteSettings"][0] {\n    name,\n    brand,\n    role,\n    description,\n    email,\n    phone,\n    location,\n    socials[] { _key, label, url }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
   }

@@ -5,31 +5,37 @@ import { Container } from "@/components/container";
 import { ProjectCard } from "@/components/project-card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getProjects, getSite } from "@/sanity/data";
+import { getHomePage, getProjects, getSite } from "@/sanity/data";
 
 export default async function HomePage() {
-  const [site, projects] = await Promise.all([getSite(), getProjects()]);
+  const [site, page, projects] = await Promise.all([
+    getSite(),
+    getHomePage(),
+    getProjects(),
+  ]);
   const featured = projects.slice(0, 6);
 
   return (
     <div className="flex flex-col gap-24">
       <section className="relative flex min-h-[calc(100svh-4rem)] items-end">
-        <Image
-          src="https://picsum.photos/seed/showreel/2400/1350"
-          alt=""
-          fill
-          preload
-          sizes="100vw"
-          quality={90}
-          className="object-cover"
-        />
+        {page.heroSrc && (
+          <Image
+            src={page.heroSrc}
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            quality={90}
+            className="object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-linear-to-t from-black via-black/60 to-black/20" />
         <Container className="relative w-full pb-20 sm:pb-28">
           <p className="mb-4 text-lg">
             {site.role}
           </p>
           <h1 className="max-w-3xl text-5xl text-balance sm:text-6xl lg:text-7xl">
-            Color that serves the story.
+            {page.headline ?? site.brand}
           </h1>
           <p className="mt-6 max-w-xl text-lg text-foreground/80">
             {site.description}
@@ -75,24 +81,24 @@ export default async function HomePage() {
         </Container>
       )}
 
-      <Container className="grid gap-10 md:grid-cols-2 md:gap-16">
-        <h2 className="text-3xl text-balance sm:text-4xl">
-          From dailies to final deliverables.
-        </h2>
-        <div className="flex flex-col gap-6 text-lg leading-relaxed text-foreground/85">
-          <p>
-            I work closely with directors and cinematographers to build looks
-            that feel intentional — from early look development and show LUTs
-            through to the final HDR and SDR masters.
-          </p>
-          <Link
-            href="/services"
-            className="w-fit text-brand underline decoration-brand/50 underline-offset-4 transition-colors hover:decoration-brand"
-          >
-            Services & workflow
-          </Link>
-        </div>
-      </Container>
+      {page.introTitle && (
+        <Container className="grid gap-10 md:grid-cols-2 md:gap-16">
+          <h2 className="text-3xl text-balance sm:text-4xl">
+            {page.introTitle}
+          </h2>
+          <div className="flex flex-col gap-6 text-lg leading-relaxed text-foreground/85">
+            {page.introText.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <Link
+              href="/services"
+              className="w-fit text-brand underline decoration-brand/50 underline-offset-4 transition-colors hover:decoration-brand"
+            >
+              Services & workflow
+            </Link>
+          </div>
+        </Container>
+      )}
     </div>
   );
 }

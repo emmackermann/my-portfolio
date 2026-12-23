@@ -30,6 +30,35 @@ export const PROJECT_QUERY = defineQuery(`
   }
 `);
 
+export const HOME_PAGE_QUERY = defineQuery(`
+  *[_type == "homePage" && _id == "homePage"][0] {
+    headline,
+    heroImage { asset, crop, hotspot },
+    introTitle,
+    introText
+  }
+`);
+
+export const ABOUT_PAGE_QUERY = defineQuery(`
+  *[_type == "aboutPage" && _id == "aboutPage"][0] {
+    portrait { asset, crop, hotspot, alt },
+    text,
+    tools
+  }
+`);
+
+export const SERVICES_PAGE_QUERY = defineQuery(`
+  *[_type == "servicesPage" && _id == "servicesPage"][0] {
+    services[] { _key, title, description },
+    workflow[] { _key, title, description },
+    closingTitle
+  }
+`);
+
+export const CONTACT_PAGE_QUERY = defineQuery(`
+  *[_type == "contactPage" && _id == "contactPage"][0] { text }
+`);
+
 export const CV_QUERY = defineQuery(`
   *[_type == "cv" && _id == "cv"][0] {
     sections[] {

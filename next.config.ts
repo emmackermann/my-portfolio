@@ -6,8 +6,6 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" },
-      // Placeholders for the home hero and the portrait on the about page.
-      { protocol: "https", hostname: "picsum.photos" },
     ],
     qualities: [75, 90],
   },

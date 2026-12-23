@@ -7,7 +7,16 @@ import { dataset, projectId } from "./client";
 
 const builder = createImageUrlBuilder({ projectId, dataset });
 
-/** 16:9 frame that respects the crop and hotspot set in the Studio. */
+/** Image at a fixed size that respects the crop and hotspot set in the Studio. */
+export function imageUrl(
+  source: SanityImageSource,
+  width: number,
+  height: number,
+) {
+  return builder.image(source).width(width).height(height).fit("crop").url();
+}
+
+/** 16:9 frame for project stills. */
 export function frameUrl(source: SanityImageSource) {
-  return builder.image(source).width(1920).height(1080).fit("crop").url();
+  return imageUrl(source, 1920, 1080);
 }

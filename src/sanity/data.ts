@@ -3,12 +3,16 @@ import { cacheLife } from "next/cache";
 
 import { site } from "@/lib/site";
 
-import { frameUrl } from "./image";
+import { frameUrl, imageUrl } from "./image";
 import { sanityFetch } from "./live";
 import {
+  ABOUT_PAGE_QUERY,
+  CONTACT_PAGE_QUERY,
   CV_QUERY,
+  HOME_PAGE_QUERY,
   PROJECTS_QUERY,
   PROJECT_QUERY,
+  SERVICES_PAGE_QUERY,
   SITE_SETTINGS_QUERY,
 } from "./queries";
 
@@ -100,6 +104,64 @@ export async function getProject(slug: string): Promise<Project | null> {
   };
 }
 
+export async function getHomePage() {
+  "use cache";
+  cacheLife(fallbackLife);
+  const { data } = await sanityFetch({ query: HOME_PAGE_QUERY, ...published });
+
+  return {
+    headline: data?.headline ?? null,
+    heroSrc: data?.heroImage?.asset
+      ? imageUrl(data.heroImage as SanityImageSource, 2400, 1350)
+      : null,
+    introTitle: data?.introTitle ?? null,
+    introText: toParagraphs(data?.introText),
+  };
+}
+
+export async function getAboutPage() {
+  "use cache";
+  cacheLife(fallbackLife);
+  const { data } = await sanityFetch({ query: ABOUT_PAGE_QUERY, ...published });
+
+  return {
+    portrait: data?.portrait?.asset
+      ? {
+          src: imageUrl(data.portrait as SanityImageSource, 1200, 1500),
+          alt: data.portrait.alt,
+        }
+      : null,
+    text: toParagraphs(data?.text),
+    tools: data?.tools ?? [],
+  };
+}
+
+export async function getServicesPage() {
+  "use cache";
+  cacheLife(fallbackLife);
+  const { data } = await sanityFetch({
+    query: SERVICES_PAGE_QUERY,
+    ...published,
+  });
+
+  return {
+    services: data?.services ?? [],
+    workflow: data?.workflow ?? [],
+    closingTitle: data?.closingTitle ?? null,
+  };
+}
+
+export async function getContactPage() {
+  "use cache";
+  cacheLife(fallbackLife);
+  const { data } = await sanityFetch({
+    query: CONTACT_PAGE_QUERY,
+    ...published,
+  });
+
+  return { text: toParagraphs(data?.text) };
+}
+
 /** CV sections in Studio order, leaving out sections without entries. */
 export async function getCv(): Promise<CvSection[]> {
   "use cache";
@@ -153,6 +215,14 @@ export async function getSite() {
 
 function compact(values: (string | null)[] | null) {
   return (values ?? []).filter((value) => value !== null);
+}
+
+/** Splits a multi-line text field at its empty lines. */
+function toParagraphs(text: string | null | undefined) {
+  return (text ?? "")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 }
 
 function formatPeriod({
