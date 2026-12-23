@@ -1,12 +1,15 @@
 import Link from "next/link";
 
+import { Container } from "@/components/container";
 import { Separator } from "@/components/ui/separator";
-import { site } from "@/lib/site";
+import { getSite } from "@/sanity/data";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const site = await getSite();
+
   return (
     <footer className="mt-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Container>
         <Separator />
         <div className="flex flex-col items-center gap-6 py-12 text-center">
           <a
@@ -39,7 +42,7 @@ export function SiteFooter() {
             © <CurrentYear /> {site.name}. All rights reserved.
           </p>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

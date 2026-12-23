@@ -4,16 +4,16 @@ import Link from "next/link";
 import { Container } from "@/components/container";
 import { ProjectCard } from "@/components/project-card";
 import { buttonVariants } from "@/components/ui/button";
-import { projects } from "@/lib/projects";
-import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { getProjects, getSite } from "@/sanity/data";
 
-const featured = projects.slice(0, 6);
+export default async function HomePage() {
+  const [site, projects] = await Promise.all([getSite(), getProjects()]);
+  const featured = projects.slice(0, 6);
 
-export default function HomePage() {
   return (
     <div className="flex flex-col gap-24">
-      <section className="relative -mt-20 flex min-h-svh items-end">
+      <section className="relative flex min-h-[calc(100svh-4rem)] items-end">
         <Image
           src="https://picsum.photos/seed/showreel/2400/1350"
           alt=""
@@ -23,9 +23,9 @@ export default function HomePage() {
           quality={90}
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-black/30" />
+        <div className="absolute inset-0 bg-linear-to-t from-black via-black/60 to-black/20" />
         <Container className="relative w-full pb-20 sm:pb-28">
-          <p className="mb-4 text-sm tracking-[0.3em] text-brand uppercase">
+          <p className="mb-4 text-lg">
             {site.role}
           </p>
           <h1 className="max-w-3xl text-5xl text-balance sm:text-6xl lg:text-7xl">
@@ -54,24 +54,26 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <Container className="flex flex-col gap-10">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-3xl sm:text-4xl">Selected work</h2>
-          <Link
-            href="/color-grading"
-            className="text-foreground/75 underline decoration-brand underline-offset-8 transition-colors hover:text-foreground"
-          >
-            All projects
-          </Link>
-        </div>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((project) => (
-            <li key={project.slug}>
-              <ProjectCard project={project} />
-            </li>
-          ))}
-        </ul>
-      </Container>
+      {featured.length > 0 && (
+        <Container className="flex flex-col gap-10">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="text-3xl sm:text-4xl">Selected work</h2>
+            <Link
+              href="/color-grading"
+              className="text-foreground/75 underline decoration-brand underline-offset-8 transition-colors hover:text-foreground"
+            >
+              All projects
+            </Link>
+          </div>
+          <ul className="grid gap-5 sm:grid-cols-2">
+            {featured.map((project) => (
+              <li key={project.slug}>
+                <ProjectCard project={project} />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      )}
 
       <Container className="grid gap-10 md:grid-cols-2 md:gap-16">
         <h2 className="text-3xl text-balance sm:text-4xl">

@@ -25,7 +25,7 @@ export function ContactForm() {
 
   if (state.status === "success") {
     return (
-      <p role="status" className="font-heading text-2xl text-balance">
+      <p role="status" className="text-2xl text-balance">
         {state.message}
       </p>
     );
@@ -100,7 +100,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={name} className="text-base font-light">
+      <Label htmlFor={name} className="text-base">
         {label}
       </Label>
       {children}

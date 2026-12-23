@@ -24,7 +24,7 @@ export function BeforeAfter({ src, alt, beforeSrc }: BeforeAfterProps) {
           src={src}
           alt={`${alt} — graded`}
           fill
-          sizes="(min-width: 1280px) 1216px, 100vw"
+          sizes="(min-width: 1024px) 960px, 100vw"
           quality={90}
           className="object-cover"
         />
@@ -36,7 +36,7 @@ export function BeforeAfter({ src, alt, beforeSrc }: BeforeAfterProps) {
             src={beforeSrc ?? src}
             alt={`${alt} — ungraded`}
             fill
-            sizes="(min-width: 1280px) 1216px, 100vw"
+            sizes="(min-width: 1024px) 960px, 100vw"
             quality={90}
             className="object-cover"
             style={
@@ -57,10 +57,10 @@ export function BeforeAfter({ src, alt, beforeSrc }: BeforeAfterProps) {
           </div>
         </div>
 
-        <span className="pointer-events-none absolute top-3 left-3 bg-black/60 px-2 py-1 text-xs tracking-widest text-white uppercase">
+        <span className="pointer-events-none absolute top-3 left-3 bg-black/60 px-2 py-1 text-sm text-white">
           Before
         </span>
-        <span className="pointer-events-none absolute top-3 right-3 bg-black/60 px-2 py-1 text-xs tracking-widest text-white uppercase">
+        <span className="pointer-events-none absolute top-3 right-3 bg-black/60 px-2 py-1 text-sm text-white">
           After
         </span>
 

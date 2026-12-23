@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { projects } from "@/lib/projects";
 import { site } from "@/lib/site";
+import { getProjects } from "@/sanity/data";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getProjects();
   const pages = ["", ...site.nav.map((item) => item.href)].map((path) => ({
     url: `${site.url}${path}`,
   }));

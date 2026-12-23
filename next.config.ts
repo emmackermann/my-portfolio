@@ -4,9 +4,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Placeholder stills are served from picsum.photos. Swap these for your own
-    // frames in /public (or your CDN) and remove this pattern.
-    remotePatterns: [{ protocol: "https", hostname: "picsum.photos" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" },
+      // Placeholders for the home hero and the portrait on the about page.
+      { protocol: "https", hostname: "picsum.photos" },
+    ],
     qualities: [75, 90],
   },
   turbopack: {

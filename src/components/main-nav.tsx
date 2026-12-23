@@ -37,7 +37,7 @@ export function MainNav() {
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "text-lg font-light text-foreground/80 transition-colors hover:text-foreground",
+                "text-foreground/70 transition-colors hover:text-foreground",
                 "aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-brand aria-[current=page]:underline-offset-8",
               )}
             >
@@ -50,7 +50,7 @@ export function MainNav() {
   );
 }
 
-export function MobileNav() {
+export function MobileNav({ brand }: { brand: string }) {
   const isActive = useIsActive();
 
   return (
@@ -69,7 +69,7 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent side="right" className="w-full bg-background sm:max-w-sm">
         <SheetHeader className="px-6 pt-6">
-          <SheetTitle className="text-xl font-light">{site.brand}</SheetTitle>
+          <SheetTitle className="font-sans text-lg font-medium tracking-tight">{brand}</SheetTitle>
         </SheetHeader>
         <nav aria-label="Mobile" className="px-6">
           <ul className="flex flex-col gap-6">
@@ -81,7 +81,7 @@ export function MobileNav() {
                     <Link
                       href={item.href}
                       aria-current={isActive(item.href) ? "page" : undefined}
-                      className="font-heading text-3xl text-foreground/80 transition-colors hover:text-foreground aria-[current=page]:text-brand"
+                      className="text-3xl font-medium tracking-tight text-foreground/80 transition-colors hover:text-foreground aria-[current=page]:text-brand"
                     />
                   }
                 >

@@ -1,21 +1,21 @@
 import Link from "next/link";
 
+import { Container } from "@/components/container";
 import { MainNav, MobileNav } from "@/components/main-nav";
-import { site } from "@/lib/site";
+import { getSite } from "@/sanity/data";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const site = await getSite();
+
   return (
-    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="text-xl font-light tracking-tight sm:text-2xl"
-        >
+    <header className="sticky top-0 z-40 bg-background">
+      <Container className="flex h-16 items-center justify-between">
+        <Link href="/" className="text-lg font-medium tracking-tight">
           {site.brand}
         </Link>
         <MainNav />
-        <MobileNav />
-      </div>
+        <MobileNav brand={site.brand} />
+      </Container>
     </header>
   );
 }

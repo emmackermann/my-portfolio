@@ -59,12 +59,12 @@ export default function ServicesPage() {
           <li key={service.title}>
             <Card className="h-full bg-card/50">
               <CardHeader>
-                <CardTitle className="font-heading text-2xl font-normal">
+                <CardTitle className="font-heading text-2xl font-normal tracking-tight">
                   {service.title}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <CardDescription className="text-base leading-relaxed font-extralight text-foreground/80">
+                <CardDescription className="text-base leading-relaxed text-foreground/80">
                   {service.description}
                 </CardDescription>
               </CardContent>
@@ -78,7 +78,7 @@ export default function ServicesPage() {
         <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {workflow.map((item, i) => (
             <li key={item.step} className="flex flex-col gap-3">
-              <span className="font-heading text-4xl text-brand">
+              <span className="text-4xl font-medium tracking-tight text-brand">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <Separator />

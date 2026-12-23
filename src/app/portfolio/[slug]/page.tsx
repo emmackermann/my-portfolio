@@ -8,9 +8,13 @@ import { BeforeAfter } from "@/components/before-after";
 import { Container } from "@/components/container";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { getProject, projects } from "@/lib/projects";
+import { getProject, getProjects } from "@/sanity/data";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  // Cache Components needs at least one entry; this one renders as a 404.
+  if (projects.length === 0) return [{ slug: "__placeholder__" }];
+
   return projects.map((project) => ({ slug: project.slug }));
 }
 
@@ -18,13 +22,13 @@ export async function generateMetadata({
   params,
 }: PageProps<"/portfolio/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = await getProject(slug);
   if (!project) return {};
 
   return {
-    title: `${project.title} (${project.year})`,
+    title: project.year ? `${project.title} (${project.year})` : project.title,
     description: project.description,
-    openGraph: { images: [project.stills[0]] },
+    openGraph: { images: [project.cover.src] },
   };
 }
 
@@ -32,36 +36,37 @@ export default async function ProjectPage({
   params,
 }: PageProps<"/portfolio/[slug]">) {
   const { slug } = await params;
-  const project = getProject(slug);
+  const [project, projects] = await Promise.all([
+    getProject(slug),
+    getProjects(),
+  ]);
   if (!project) notFound();
 
-  const index = projects.indexOf(project);
+  const index = projects.findIndex((other) => other.slug === project.slug);
   const previous = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
-  const [cover, ...gallery] = project.stills;
+  const details = [
+    ["Project type", project.projectType],
+    ["Date", project.year],
+    ["Role", project.role],
+  ].filter(([, value]) => value);
 
   return (
     <article className="flex flex-col gap-16 pt-12 sm:pt-16">
       <Container className="grid gap-10 md:grid-cols-2 md:gap-16">
         <div className="flex flex-col gap-6">
           <h1 className="text-4xl text-balance sm:text-5xl">{project.title}</h1>
-          <dl className="flex flex-col gap-3 font-heading text-xl">
-            <div>
-              <dt className="inline">Project type: </dt>
-              <dd className="inline">{project.type}</dd>
-            </div>
-            <div>
-              <dt className="inline">Date: </dt>
-              <dd className="inline">{project.year}</dd>
-            </div>
-            <div>
-              <dt className="inline">Role: </dt>
-              <dd className="inline">{project.role}</dd>
-            </div>
+          <dl className="flex flex-col gap-2 text-lg">
+            {details.map(([label, value]) => (
+              <div key={label}>
+                <dt className="inline text-muted-foreground">{label}: </dt>
+                <dd className="inline">{value}</dd>
+              </div>
+            ))}
           </dl>
           <div className="flex flex-wrap gap-2">
             {project.categories.map((category) => (
-              <Badge key={category} variant="outline" className="font-light">
+              <Badge key={category} variant="outline">
                 {category}
               </Badge>
             ))}
@@ -73,7 +78,7 @@ export default async function ProjectPage({
           </p>
           {project.link && (
             <a
-              href={project.link.href}
+              href={project.link.url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-fit items-center gap-1 text-brand underline decoration-brand/50 underline-offset-4 transition-colors hover:decoration-brand"
@@ -86,20 +91,26 @@ export default async function ProjectPage({
       </Container>
 
       <Container>
-        <BeforeAfter src={cover} alt={`Still from ${project.title}`} />
+        <BeforeAfter
+          src={project.cover.src}
+          alt={project.cover.alt}
+          beforeSrc={project.ungradedSrc}
+        />
       </Container>
 
-      {gallery.length > 0 && (
+      {project.stills.length > 0 && (
         <Container>
           <h2 className="sr-only">Stills</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {gallery.map((still, i) => (
-              <li key={still} className="relative aspect-video bg-muted">
+          <ul className="grid gap-5 sm:grid-cols-2">
+            {project.stills.map((still) => (
+              <li key={still.key} className="relative aspect-video bg-muted">
                 <Image
-                  src={still}
-                  alt={`${project.title}, still ${i + 2}`}
+                  src={still.src}
+                  alt={still.alt}
                   fill
-                  sizes="(min-width: 1280px) 608px, (min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 1024px) 470px, (min-width: 640px) 50vw, 100vw"
+                  placeholder={still.lqip ? "blur" : "empty"}
+                  blurDataURL={still.lqip}
                   className="object-cover"
                 />
               </li>

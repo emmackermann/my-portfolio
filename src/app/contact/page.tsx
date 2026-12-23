@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 
 import { Container } from "@/components/container";
-import { site } from "@/lib/site";
+import { getSite } from "@/sanity/data";
 
 import { ContactForm } from "./contact-form";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Get in touch with ${site.name} about color grading for your next project.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
 
-export default function ContactPage() {
+  return {
+    title: "Contact",
+    description: `Get in touch with ${site.name} about color grading for your next project.`,
+  };
+}
+
+export default async function ContactPage() {
+  const site = await getSite();
+
   return (
     <Container className="grid gap-12 pt-12 sm:pt-16 md:grid-cols-2 md:gap-16">
       <div className="flex flex-col gap-6">
